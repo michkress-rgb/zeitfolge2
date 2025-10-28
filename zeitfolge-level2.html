@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeitfolge Level 2 - Klasse 10</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.8em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        .xp-bar-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .xp-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .level-info {
+            font-size: 1.4em;
+            font-weight: bold;
+        }
+
+        .xp-numbers {
+            font-size: 1.1em;
+        }
+
+        .xp-bar {
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            height: 30px;
+            overflow: hidden;
+        }
+
+        .xp-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%);
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .mode-card {
+            padding: 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+            text-align: center;
+            position: relative;
+            color: white;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .mode-card.active {
+            border-color: #333;
+            transform: scale(1.05);
+        }
+
+        .mode-card.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .mode-card.locked:hover {
+            transform: none;
+        }
+
+        .mode-card.when-to-use { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .mode-card.rules { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .mode-card.advanced { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .mode-card.errors { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .mode-card.mastery { background: linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%); }
+
+        .mode-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .mode-description {
+            font-size: 0.95em;
+            opacity: 0.95;
+        }
+
+        .mode-progress {
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            height: 25px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .mode-progress-bar {
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .lock-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .exercise-area {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            min-height: 450px;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            line-height: 1.6;
+        }
+
+        .scenario-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option-card {
+            padding: 20px;
+            background: white;
+            border: 3px solid #ddd;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .option-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border-color: #667eea;
+        }
+
+        .option-card.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option-card.correct {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+            border-color: #43e97b;
+        }
+
+        .option-card.incorrect {
+            background: linear-gradient(135deg, #f5576c 0%, #fa709a 100%);
+            color: white;
+            border-color: #f5576c;
+        }
+
+        .matching-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .matching-column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .matching-item {
+            padding: 15px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.05em;
+        }
+
+        .matching-item:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .matching-item.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .matching-item.matched {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+            border-color: #43e97b;
+            cursor: default;
+        }
+
+        .error-sentence {
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 1.15em;
+            line-height: 1.8;
+            border-left: 5px solid #f5576c;
+        }
+
+        .error-word {
+            padding: 3px 8px;
+            margin: 0 3px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.2s;
+            display: inline-block;
+        }
+
+        .error-word:hover {
+            background: #ffe4e4;
+        }
+
+        .error-word.selected {
+            background: linear-gradient(135deg, #f5576c 0%, #fa709a 100%);
+            color: white;
+        }
+
+        .error-word.correct-error {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #f5576c 0%, #fa709a 100%);
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-hint {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .feedback {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-top: 20px;
+            animation: fadeIn 0.5s;
+        }
+
+        .feedback.correct {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+
+        .feedback.incorrect {
+            background: linear-gradient(135deg, #f5576c 0%, #fa709a 100%);
+            color: white;
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            font-size: 0.9em;
+            text-align: left;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .no-exercise {
+            text-align: center;
+            font-size: 1.3em;
+            color: #666;
+            padding: 60px;
+            background: white;
+            border-radius: 15px;
+            border: 2px dashed #ddd;
+        }
+
+        .celebration-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        .celebration-content {
+            text-align: center;
+            color: white;
+            animation: bounceIn 0.5s;
+        }
+
+        .celebration-text {
+            font-size: 4em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            animation: pulse 1s infinite;
+        }
+
+        .celebration-subtext {
+            font-size: 1.5em;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .levelup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        .levelup-content {
+            text-align: center;
+            color: white;
+            animation: bounceIn 0.5s;
+        }
+
+        .levelup-text {
+            font-size: 5em;
+            font-weight: bold;
+            animation: pulse 0.5s infinite;
+        }
+
+        .levelup-title {
+            font-size: 3em;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .levelup-subtitle {
+            font-size: 1.5em;
+            margin-top: 10px;
+        }
+
+        .welcome-back {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 999;
+            animation: slideDown 0.5s;
+        }
+
+        .hint-box {
+            margin-top: 15px;
+            padding: 15px;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            border-radius: 10px;
+            font-size: 1em;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes slideDown {
+            from { 
+                top: -100px;
+                opacity: 0;
+            }
+            to { 
+                top: 20px;
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Exercise data for all modes
+        const EXERCISES = {
+            'when-to-use': [
+                {
+                    scenario: 'Du erzählst von deiner Morgenroutine und was du jeden Tag machst.',
+                    options: ['Präsens', 'Perfekt', 'Präteritum', 'Plusquamperfekt', 'Futur I', 'Futur II'],
+                    correct: 'Präsens',
+                    explanation: 'Präsens wird für Gewohnheiten, allgemeine Wahrheiten und regelmäßige Handlungen verwendet.'
+                },
+                {
+                    scenario: 'Du berichtest deiner Freundin am Telefon, was du heute Morgen gemacht hast.',
+                    options: ['Präsens', 'Perfekt', 'Präteritum', 'Plusquamperfekt', 'Futur I', 'Futur II'],
+                    correct: 'Perfekt',
+                    explanation: 'Perfekt wird in der gesprochenen Sprache verwendet, um über abgeschlossene Handlungen in der Vergangenheit zu berichten.'
+                },
+                {
+                    scenario: 'Du schreibst einen literarischen Text über deine Kindheit.',
+                    options: ['Präsens', 'Perfekt', 'Präteritum', 'Plusquamperfekt', 'Futur I', 'Futur II'],
+                    correct: 'Präteritum',
+                    explanation: 'Präteritum wird hauptsächlich in geschriebenen Texten, Erzählungen und Berichten verwendet.'
+                },
+                {
+                    scenario: 'Du erklärst: "Als ich ankam, waren die anderen schon gegangen."',
+                    options: ['Präsens', 'Perfekt', 'Präteritum', 'Plusquamperfekt', 'Futur I', 'Futur II'],
+                    correct: 'Plusquamperfekt',
+                    explanation: 'Plusquamperfekt drückt die Vorzeitigkeit aus - eine Handlung, die vor einer anderen Vergangenheitshandlung stattfand.'
+                },
+                {
+                    scenario: 'Du machst ein Versprechen: "Nächstes Jahr _____ ich mehr Sport treiben."',
+                    options: ['Präsens', 'Perfekt', 'Präteritum', 'Plusquamperfekt', 'Futur I', 'Futur II'],
+                    correct: 'Futur I',
+                    explanation: 'Futur I wird für Vorhersagen, Vermutungen und Vorsätze über die Zukunft verwendet.'
+                },
+                {
+                    scenario: '"Bis nächste Woche _____ ich das Buch gelesen haben."',
+                    options: ['Präsens', 'Perfekt', 'Präteritum', 'Plusquamperfekt', 'Futur I', 'Futur II'],
+                    correct: 'Futur II',
+                    explanation: 'Futur II drückt aus, dass eine Handlung in der Zukunft abgeschlossen sein wird (Vorzukunft).'
+                },
+                {
+                    scenario: 'Du erzählst eine Geschichte: "Es war einmal ein König, der in einem großen Schloss wohnte."',
+                    options: ['Präsens', 'Perfekt', 'Präteritum', 'Plusquamperfekt', 'Futur I', 'Futur II'],
+                    correct: 'Präteritum',
+                    explanation: 'Präteritum ist die klassische Erzählzeit für Geschichten und Märchen.'
+                },
+                {
+                    scenario: 'Du sagst: "Morgen um diese Zeit _____ wir schon in Paris sein."',
+                    options: ['Präsens', 'Perfekt', 'Präteritum', 'Plusquamperfekt', 'Futur I', 'Futur II'],
+                    correct: 'Futur I',
+                    explanation: 'Futur I kann auch für Vermutungen über die Gegenwart oder nahe Zukunft verwendet werden.'
+                },
+                {
+                    scenario: '"Nachdem er die Prüfung bestanden hatte, feierte er ausgelassen."',
+                    options: ['Präsens', 'Perfekt', 'Präteritum', 'Plusquamperfekt', 'Futur I', 'Futur II'],
+                    correct: 'Plusquamperfekt',
+                    explanation: 'Plusquamperfekt zeigt die Vorvergangenheit - "hatte bestanden" geschah vor "feierte".'
+                },
+                {
+                    scenario: 'In einem wissenschaftlichen Text: "Wasser gefriert bei 0 Grad Celsius."',
+                    options: ['Präsens', 'Perfekt', 'Präteritum', 'Plusquamperfekt', 'Futur I', 'Futur II'],
+                    correct: 'Präsens',
+                    explanation: 'Präsens wird für allgemeingültige Tatsachen und wissenschaftliche Fakten verwendet.'
+                },
+                {
+                    scenario: '"Bis Montag _____ ich alle Aufgaben erledigt haben."',
+                    options: ['Präsens', 'Perfekt', 'Präteritum', 'Plusquamperfekt', 'Futur I', 'Futur II'],
+                    correct: 'Futur II',
+                    explanation: 'Futur II drückt aus, dass etwas bis zu einem Zeitpunkt in der Zukunft abgeschlossen sein wird.'
+                },
+                {
+                    scenario: 'Du vermutest: "Sie _____ wohl schon zu Hause sein." (Gegenwart)',
+                    options: ['Präsens', 'Perfekt', 'Präteritum', 'Plusquamperfekt', 'Futur I', 'Futur II'],
+                    correct: 'Futur I',
+                    explanation: 'Futur I kann auch Vermutungen über die Gegenwart ausdrücken (epistemisches Futur).'
+                }
+            ],
+            'rules': {
+                tenses: ['Präsens', 'Perfekt', 'Präteritum', 'Plusquamperfekt', 'Futur I', 'Futur II'],
+                rules: [
+                    { text: 'Gewohnheiten und regelmäßige Handlungen', tense: 'Präsens' },
+                    { text: 'Allgemeingültige Wahrheiten und Fakten', tense: 'Präsens' },
+                    { text: 'Handlungen, die gerade passieren', tense: 'Präsens' },
+                    { text: 'Abgeschlossene Handlungen (gesprochene Sprache)', tense: 'Perfekt' },
+                    { text: 'Vergangene Ereignisse mit Relevanz für die Gegenwart', tense: 'Perfekt' },
+                    { text: 'Erlebnisse und persönliche Berichte (mündlich)', tense: 'Perfekt' },
+                    { text: 'Erzählzeit für Geschichten und literarische Texte', tense: 'Präteritum' },
+                    { text: 'Berichte und Zeitungsartikel (geschrieben)', tense: 'Präteritum' },
+                    { text: 'Historische Ereignisse in schriftlichen Texten', tense: 'Präteritum' },
+                    { text: 'Vorvergangenheit - vor einer anderen Vergangenheit', tense: 'Plusquamperfekt' },
+                    { text: 'Zeitliche Abfolge: "Nachdem..., hatte..."', tense: 'Plusquamperfekt' },
+                    { text: 'Handlung, die vor Präteritum/Perfekt liegt', tense: 'Plusquamperfekt' },
+                    { text: 'Vorhersagen und Prognosen für die Zukunft', tense: 'Futur I' },
+                    { text: 'Vermutungen über Gegenwart oder Zukunft', tense: 'Futur I' },
+                    { text: 'Vorsätze und feste Pläne', tense: 'Futur I' },
+                    { text: 'Vorzukunft - abgeschlossen bis Zeitpunkt X', tense: 'Futur II' },
+                    { text: 'Vermutung über abgeschlossene Vergangenheit', tense: 'Futur II' },
+                    { text: '"Bis... werden/wird... haben/sein"', tense: 'Futur II' }
+                ]
+            },
+            'advanced': [
+                {
+                    question: 'Welche Form ist korrekt? "Ich habe das Buch nicht lesen _____."',
+                    options: ['können', 'gekonnt', 'können können', 'konnte'],
+                    correct: 'können',
+                    explanation: 'Bei Modalverben mit Infinitiv bleibt das Modalverb im Infinitiv (Ersatzinfinitiv/doppelter Infinitiv): haben + lesen + können.'
+                },
+                {
+                    question: 'Setze ein: "Das _____ Problem muss heute gelöst werden."',
+                    options: ['zu lösende', 'lösende', 'gelöste', 'zu lösen'],
+                    correct: 'zu lösende',
+                    explanation: 'Gerundiv (zu + Partizip I) drückt eine Notwendigkeit oder Möglichkeit aus: "das zu lösende Problem" = "das Problem, das gelöst werden muss".'
+                },
+                {
+                    question: 'Perfekt mit Modalverb: "Er hat nach Hause gehen _____."',
+                    options: ['müssen', 'gemusst', 'gemüsst', 'müsste'],
+                    correct: 'müssen',
+                    explanation: 'Ersatzinfinitiv: Wenn ein Modalverb mit einem anderen Infinitiv steht, bleibt es selbst im Infinitiv.'
+                },
+                {
+                    question: 'Welche Form? "Sie wird das Buch schon gelesen _____ _____."',
+                    options: ['haben werden', 'haben', 'haben wird', 'gehabt haben'],
+                    correct: 'haben',
+                    explanation: 'Futur II: werden + Partizip II + haben/sein. "wird...gelesen haben"'
+                },
+                {
+                    question: 'Das _____ Haus steht zum Verkauf.',
+                    options: ['zu verkaufende', 'verkaufende', 'verkaufte', 'zu verkaufen'],
+                    correct: 'zu verkaufende',
+                    explanation: 'Gerundiv: "das zu verkaufende Haus" = "das Haus, das verkauft werden soll".'
+                },
+                {
+                    question: 'Präteritum mit Modal: "Er _____ nicht kommen, weil er krank war."',
+                    options: ['konnte', 'könnte', 'gekonnt hat', 'können'],
+                    correct: 'konnte',
+                    explanation: 'Modalverben bilden das Präteritum regelmäßig ohne Hilfsverb: können → konnte.'
+                },
+                {
+                    question: 'Doppelter Infinitiv: "Das hätte ich nicht tun _____."',
+                    options: ['sollen', 'gesollt', 'sollte', 'solln'],
+                    correct: 'sollen',
+                    explanation: 'Im Konjunktiv II mit Modalverb bleibt der Ersatzinfinitiv: hätte...tun sollen.'
+                },
+                {
+                    question: 'Die _____ Maßnahmen zeigen erste Erfolge.',
+                    options: ['getroffenen', 'zu treffenden', 'treffenden', 'getroffen'],
+                    correct: 'getroffenen',
+                    explanation: 'Partizip II als Adjektiv: "die getroffenen Maßnahmen" = "die Maßnahmen, die getroffen wurden".'
+                },
+                {
+                    question: 'Sie wird das Problem _____ _____ _____.',
+                    options: ['lösen können werden', 'lösen können', 'können lösen', 'gelöst haben können'],
+                    correct: 'lösen können',
+                    explanation: 'Futur I mit Modalverb: werden + Infinitiv + Modalverb im Infinitiv.'
+                },
+                {
+                    question: 'Die noch _____ Fragen werden später beantwortet.',
+                    options: ['zu klärenden', 'klärenden', 'geklärten', 'zu klären'],
+                    correct: 'zu klärenden',
+                    explanation: 'Gerundiv mit Adjektivdeklination: "die zu klärenden Fragen" (Plural, Nominativ).'
+                },
+                {
+                    question: 'Er hat nach Hause fahren _____.',
+                    options: ['müssen', 'gemusst', 'müsste', 'gemußt'],
+                    correct: 'müssen',
+                    explanation: 'Ersatzinfinitiv im Perfekt: hat...fahren müssen (nicht "gemusst").'
+                },
+                {
+                    question: 'Das ist ein schwer _____ Problem.',
+                    options: ['zu lösendes', 'lösendes', 'gelöstes', 'zu lösen'],
+                    correct: 'zu lösendes',
+                    explanation: 'Gerundiv (Neutrum, Nominativ): "ein zu lösendes Problem".'
+                }
+            ],
+            'errors': [
+                {
+                    sentence: 'Ich habe gestern ins Kino gegangen.',
+                    words: ['Ich', 'habe', 'gestern', 'ins', 'Kino', 'gegangen'],
+                    errorIndex: 5,
+                    correction: 'Ich bin gestern ins Kino gegangen.',
+                    explanation: 'Verben der Bewegung bilden das Perfekt mit "sein", nicht mit "haben".'
+                },
+                {
+                    sentence: 'Er wird gestern hier gewesen sein.',
+                    words: ['Er', 'wird', 'gestern', 'hier', 'gewesen', 'sein'],
+                    errorIndex: 1,
+                    correction: 'Er wird gestern hier gewesen sein. → Er ist gestern hier gewesen. / Er war gestern hier.',
+                    explanation: 'Futur II passt nicht zu "gestern" (Vergangenheit). Verwende Perfekt oder Präteritum.'
+                },
+                {
+                    sentence: 'Nachdem er ankam, hatte ich schon gegessen.',
+                    words: ['Nachdem', 'er', 'ankam', ',', 'hatte', 'ich', 'schon', 'gegessen'],
+                    errorIndex: 2,
+                    correction: 'Nachdem er angekommen war, hatte ich schon gegessen.',
+                    explanation: 'Nach "nachdem" steht die frühere Handlung im Plusquamperfekt: "angekommen war".'
+                },
+                {
+                    sentence: 'Sie ist nach Hause gegangen, weil sie krank gewesen ist.',
+                    words: ['Sie', 'ist', 'nach', 'Hause', 'gegangen', ',', 'weil', 'sie', 'krank', 'gewesen', 'ist'],
+                    errorIndex: 10,
+                    correction: 'Sie ist nach Hause gegangen, weil sie krank war.',
+                    explanation: 'Im Nebensatz mit "weil" verwendet man meist Präteritum, wenn der Hauptsatz im Perfekt steht.'
+                },
+                {
+                    sentence: 'Morgen werden ich nach Berlin fahren.',
+                    words: ['Morgen', 'werden', 'ich', 'nach', 'Berlin', 'fahren'],
+                    errorIndex: 1,
+                    correction: 'Morgen werde ich nach Berlin fahren.',
+                    explanation: '"werden" muss mit dem Subjekt "ich" konjugiert werden: "werde".'
+                },
+                {
+                    sentence: 'Ich habe das nicht machen gekonnt.',
+                    words: ['Ich', 'habe', 'das', 'nicht', 'machen', 'gekonnt'],
+                    errorIndex: 5,
+                    correction: 'Ich habe das nicht machen können.',
+                    explanation: 'Ersatzinfinitiv: Bei Modalverben mit Infinitiv verwendet man "können" statt "gekonnt".'
+                },
+                {
+                    sentence: 'Als ich klein war, habe ich oft draußen gespielt.',
+                    words: ['Als', 'ich', 'klein', 'war', ',', 'habe', 'ich', 'oft', 'draußen', 'gespielt'],
+                    errorIndex: 5,
+                    correction: 'Als ich klein war, spielte ich oft draußen.',
+                    explanation: 'In Erzählungen und bei Gewohnheiten in der Vergangenheit verwendet man Präteritum, nicht Perfekt.'
+                },
+                {
+                    sentence: 'Bis nächste Woche werde ich das Buch lesen.',
+                    words: ['Bis', 'nächste', 'Woche', 'werde', 'ich', 'das', 'Buch', 'lesen'],
+                    errorIndex: 3,
+                    correction: 'Bis nächste Woche werde ich das Buch gelesen haben.',
+                    explanation: '"Bis + Zeitpunkt" erfordert Futur II, um auszudrücken, dass die Handlung bis dahin abgeschlossen sein wird.'
+                },
+                {
+                    sentence: 'Sie hat gesagt, dass sie morgen kommt.',
+                    words: ['Sie', 'hat', 'gesagt', ',', 'dass', 'sie', 'morgen', 'kommt'],
+                    errorIndex: 7,
+                    correction: 'Sie hat gesagt, dass sie morgen kommen wird.',
+                    explanation: 'Bei zukünftigen Handlungen in der indirekten Rede sollte man Futur I verwenden.'
+                },
+                {
+                    sentence: 'Wir sind seit drei Jahren in dieser Stadt gelebt.',
+                    words: ['Wir', 'sind', 'seit', 'drei', 'Jahren', 'in', 'dieser', 'Stadt', 'gelebt'],
+                    errorIndex: 1,
+                    correction: 'Wir haben seit drei Jahren in dieser Stadt gelebt. / Wir leben seit drei Jahren in dieser Stadt.',
+                    explanation: '"leben" bildet das Perfekt mit "haben". Bei andauernden Zuständen ist auch Präsens möglich.'
+                },
+                {
+                    sentence: 'Nachdem wir gegessen haben, gingen wir spazieren.',
+                    words: ['Nachdem', 'wir', 'gegessen', 'haben', ',', 'gingen', 'wir', 'spazieren'],
+                    errorIndex: 3,
+                    correction: 'Nachdem wir gegessen hatten, gingen wir spazieren.',
+                    explanation: 'Nach "nachdem" braucht man Plusquamperfekt für die frühere Handlung: "gegessen hatten".'
+                },
+                {
+                    sentence: 'Er wird wohl krank gewesen sein gestern.',
+                    words: ['Er', 'wird', 'wohl', 'krank', 'gewesen', 'sein', 'gestern'],
+                    errorIndex: 1,
+                    correction: 'Er war wohl gestern krank. / Er ist wohl gestern krank gewesen.',
+                    explanation: 'Futur II für Vermutungen über die Vergangenheit passt nicht gut zu "gestern". Besser: Präteritum oder Perfekt.'
+                }
+            ],
+            'mastery': [
+                {
+                    type: 'when-to-use',
+                    scenario: 'Ein Journalist schreibt: "Der Minister trat gestern zurück."',
+                    options: ['Präsens', 'Perfekt', 'Präteritum', 'Plusquamperfekt', 'Futur I', 'Futur II'],
+                    correct: 'Präteritum',
+                    explanation: 'In Zeitungsartikeln und Berichten verwendet man Präteritum für vergangene Ereignisse.'
+                },
+                {
+                    type: 'rules',
+                    question: 'Ordne zu: "Bis morgen werde ich fertig sein."',
+                    options: ['Präsens', 'Perfekt', 'Präteritum', 'Plusquamperfekt', 'Futur I', 'Futur II'],
+                    correct: 'Futur I',
+                    explanation: 'Futur I drückt hier eine Vorhersage über einen zukünftigen Zustand aus.'
+                },
+                {
+                    type: 'advanced',
+                    question: 'Welche Form? "Das _____ Auto wurde gestern verkauft."',
+                    options: ['zu verkaufende', 'verkaufte', 'zu verkaufen', 'verkaufende'],
+                    correct: 'zu verkaufende',
+                    explanation: 'Gerundiv + Perfekt ergibt: "das zu verkaufende Auto wurde verkauft" - das Auto, das verkauft werden sollte.'
+                },
+                {
+                    type: 'error',
+                    sentence: 'Ich bin gestern nach Berlin gefahren und habe dort meine Tante besuchen.',
+                    words: ['Ich', 'bin', 'gestern', 'nach', 'Berlin', 'gefahren', 'und', 'habe', 'dort', 'meine', 'Tante', 'besuchen'],
+                    errorIndex: 11,
+                    correction: 'Ich bin gestern nach Berlin gefahren und habe dort meine Tante besucht.',
+                    explanation: 'Nach "habe" braucht man Partizip II: "besucht", nicht Infinitiv "besuchen".'
+                },
+                {
+                    type: 'when-to-use',
+                    scenario: 'Du sagst: "Die Erde dreht sich um die Sonne."',
+                    options: ['Präsens', 'Perfekt', 'Präteritum', 'Plusquamperfekt', 'Futur I', 'Futur II'],
+                    correct: 'Präsens',
+                    explanation: 'Allgemeingültige, zeitlose Tatsachen stehen im Präsens.'
+                },
+                {
+                    type: 'advanced',
+                    question: 'Er hat nicht kommen _____.',
+                    options: ['wollen', 'gewollt', 'wollte', 'gewollen'],
+                    correct: 'wollen',
+                    explanation: 'Ersatzinfinitiv: "hat...kommen wollen" (nicht "gewollt").'
+                }
+            ]
+        };
+
+        function App() {
+            const [selectedMode, setSelectedMode] = useState(null);
+            const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
+            const [selectedAnswer, setSelectedAnswer] = useState(null);
+            const [feedback, setFeedback] = useState(null);
+            const [showHint, setShowHint] = useState(false);
+            const [totalXP, setTotalXP] = useState(0);
+            const [modeProgress, setModeProgress] = useState({});
+            const [showLevelUp, setShowLevelUp] = useState(false);
+            const [showWelcomeBack, setShowWelcomeBack] = useState(false);
+            const [celebrating, setCelebrating] = useState(false);
+
+            // For matching exercise (rules mode)
+            const [selectedTense, setSelectedTense] = useState(null);
+            const [selectedRule, setSelectedRule] = useState(null);
+            const [matchedPairs, setMatchedPairs] = useState([]);
+            const [shuffledRules, setShuffledRules] = useState([]);
+
+            // For error detection
+            const [selectedErrorWord, setSelectedErrorWord] = useState(null);
+
+            // Load saved progress
+            useEffect(() => {
+                const savedData = localStorage.getItem('zeitfolge-level2-progress');
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    setTotalXP(data.totalXP || 0);
+                    setModeProgress(data.modeProgress || {
+                        'when-to-use': { completed: [], total: EXERCISES['when-to-use'].length },
+                        'rules': { completed: 0, total: EXERCISES['rules'].rules.length },
+                        'advanced': { completed: [], total: EXERCISES['advanced'].length },
+                        'errors': { completed: [], total: EXERCISES['errors'].length },
+                        'mastery': { completed: [], total: EXERCISES['mastery'].length }
+                    });
+                    setShowWelcomeBack(true);
+                    setTimeout(() => setShowWelcomeBack(false), 3000);
+                } else {
+                    // Initialize progress
+                    setModeProgress({
+                        'when-to-use': { completed: [], total: EXERCISES['when-to-use'].length },
+                        'rules': { completed: 0, total: EXERCISES['rules'].rules.length },
+                        'advanced': { completed: [], total: EXERCISES['advanced'].length },
+                        'errors': { completed: [], total: EXERCISES['errors'].length },
+                        'mastery': { completed: [], total: EXERCISES['mastery'].length }
+                    });
+                }
+            }, []);
+
+            // Save progress
+            useEffect(() => {
+                const dataToSave = {
+                    totalXP,
+                    modeProgress: {
+                        'when-to-use': { 
+                            completed: Array.from(modeProgress['when-to-use']?.completed || []), 
+                            total: EXERCISES['when-to-use'].length 
+                        },
+                        'rules': modeProgress['rules'] || { completed: 0, total: EXERCISES['rules'].rules.length },
+                        'advanced': { 
+                            completed: Array.from(modeProgress['advanced']?.completed || []), 
+                            total: EXERCISES['advanced'].length 
+                        },
+                        'errors': { 
+                            completed: Array.from(modeProgress['errors']?.completed || []), 
+                            total: EXERCISES['errors'].length 
+                        },
+                        'mastery': { 
+                            completed: Array.from(modeProgress['mastery']?.completed || []), 
+                            total: EXERCISES['mastery'].length 
+                        }
+                    }
+                };
+                localStorage.setItem('zeitfolge-level2-progress', JSON.stringify(dataToSave));
+            }, [totalXP, modeProgress]);
+
+            // Initialize rules matching when entering rules mode
+            useEffect(() => {
+                if (selectedMode === 'rules') {
+                    const shuffled = [...EXERCISES.rules.rules].sort(() => Math.random() - 0.5);
+                    setShuffledRules(shuffled);
+                    setMatchedPairs([]);
+                    setSelectedTense(null);
+                    setSelectedRule(null);
+                }
+            }, [selectedMode]);
+
+            // Reset state when changing modes or exercises
+            useEffect(() => {
+                setSelectedAnswer(null);
+                setFeedback(null);
+                setShowHint(false);
+                setSelectedErrorWord(null);
+            }, [selectedMode, currentExerciseIndex]);
+
+            function handleModeSelect(mode) {
+                // Check if mastery is locked
+                if (mode === 'mastery') {
+                    const otherModes = ['when-to-use', 'rules', 'advanced', 'errors'];
+                    const allComplete = otherModes.every(m => calculateProgress(m) >= 70);
+                    if (!allComplete) {
+                        return; // Don't allow selection
+                    }
+                }
+                setSelectedMode(mode);
+                setCurrentExerciseIndex(0);
+            }
+
+            function handleAnswerSelect(answer) {
+                if (feedback) return; // Already answered
+                setSelectedAnswer(answer);
+            }
+
+            function checkAnswer() {
+                if (!selectedAnswer) return;
+
+                const exercise = getCurrentExercise();
+                const isCorrect = selectedAnswer === exercise.correct;
+
+                setFeedback(isCorrect ? 'correct' : 'incorrect');
+
+                if (isCorrect) {
+                    // Award XP
+                    const oldLevel = getPlayerLevel(totalXP).level;
+                    const xpGain = selectedMode === 'mastery' ? 5 : 3;
+                    const newXP = totalXP + xpGain;
+                    setTotalXP(newXP);
+
+                    // Update progress
+                    const newProgress = { ...modeProgress };
+                    if (selectedMode === 'when-to-use' || selectedMode === 'advanced' || selectedMode === 'errors' || selectedMode === 'mastery') {
+                        const completed = new Set(newProgress[selectedMode].completed);
+                        completed.add(currentExerciseIndex);
+                        newProgress[selectedMode].completed = Array.from(completed);
+                    }
+                    setModeProgress(newProgress);
+
+                    // Check for level up
+                    const newLevel = getPlayerLevel(newXP).level;
+                    if (newLevel > oldLevel) {
+                        setTimeout(() => {
+                            setShowLevelUp(true);
+                            setTimeout(() => setShowLevelUp(false), 3000);
+                        }, 500);
+                    }
+
+                    // Check for mode completion
+                    if (calculateProgress(selectedMode) === 100) {
+                        setTimeout(() => setCelebrating(true), 500);
+                    }
+                }
+            }
+
+            function handleTenseClick(tense) {
+                if (matchedPairs.some(p => p.tense === tense)) return; // Already matched
+                if (selectedTense === tense) {
+                    setSelectedTense(null); // Deselect
+                } else {
+                    setSelectedTense(tense);
+                    if (selectedRule !== null) {
+                        checkMatch(tense, selectedRule);
+                    }
+                }
+            }
+
+            function handleRuleClick(ruleIndex) {
+                const rule = shuffledRules[ruleIndex];
+                if (matchedPairs.some(p => p.ruleText === rule.text)) return; // Already matched
+                if (selectedRule === ruleIndex) {
+                    setSelectedRule(null); // Deselect
+                } else {
+                    setSelectedRule(ruleIndex);
+                    if (selectedTense !== null) {
+                        checkMatch(selectedTense, ruleIndex);
+                    }
+                }
+            }
+
+            function checkMatch(tense, ruleIndex) {
+                const rule = shuffledRules[ruleIndex];
+                if (rule.tense === tense) {
+                    // Correct match!
+                    const newMatched = [...matchedPairs, { tense, ruleText: rule.text }];
+                    setMatchedPairs(newMatched);
+                    setSelectedTense(null);
+                    setSelectedRule(null);
+
+                    // Award XP for each correct match
+                    const oldLevel = getPlayerLevel(totalXP).level;
+                    const xpGain = 1;
+                    const newXP = totalXP + xpGain;
+                    setTotalXP(newXP);
+
+                    // Update progress
+                    const newProgress = { ...modeProgress };
+                    newProgress['rules'].completed = newMatched.length;
+                    setModeProgress(newProgress);
+
+                    // Check level up
+                    const newLevel = getPlayerLevel(newXP).level;
+                    if (newLevel > oldLevel) {
+                        setTimeout(() => {
+                            setShowLevelUp(true);
+                            setTimeout(() => setShowLevelUp(false), 3000);
+                        }, 500);
+                    }
+
+                    // Check completion
+                    if (newMatched.length === EXERCISES.rules.rules.length) {
+                        setTimeout(() => setCelebrating(true), 500);
+                    }
+                } else {
+                    // Wrong match - show feedback briefly
+                    setFeedback('incorrect');
+                    setTimeout(() => {
+                        setFeedback(null);
+                        setSelectedTense(null);
+                        setSelectedRule(null);
+                    }, 1000);
+                }
+            }
+
+            function handleErrorWordClick(index) {
+                if (feedback) return; // Already answered
+                setSelectedErrorWord(index);
+            }
+
+            function checkErrorAnswer() {
+                if (selectedErrorWord === null) return;
+
+                const exercise = getCurrentExercise();
+                const isCorrect = selectedErrorWord === exercise.errorIndex;
+
+                setFeedback(isCorrect ? 'correct' : 'incorrect');
+
+                if (isCorrect) {
+                    // Award XP
+                    const oldLevel = getPlayerLevel(totalXP).level;
+                    const xpGain = 3;
+                    const newXP = totalXP + xpGain;
+                    setTotalXP(newXP);
+
+                    // Update progress
+                    const newProgress = { ...modeProgress };
+                    const completed = new Set(newProgress['errors'].completed);
+                    completed.add(currentExerciseIndex);
+                    newProgress['errors'].completed = Array.from(completed);
+                    setModeProgress(newProgress);
+
+                    // Check level up
+                    const newLevel = getPlayerLevel(newXP).level;
+                    if (newLevel > oldLevel) {
+                        setTimeout(() => {
+                            setShowLevelUp(true);
+                            setTimeout(() => setShowLevelUp(false), 3000);
+                        }, 500);
+                    }
+
+                    // Check completion
+                    if (calculateProgress('errors') === 100) {
+                        setTimeout(() => setCelebrating(true), 500);
+                    }
+                }
+            }
+
+            function nextExercise() {
+                const maxIndex = selectedMode === 'rules' ? 0 : EXERCISES[selectedMode].length - 1;
+                setCurrentExerciseIndex((currentExerciseIndex + 1) % (maxIndex + 1));
+            }
+
+            function resetExercise() {
+                setSelectedAnswer(null);
+                setFeedback(null);
+                setShowHint(false);
+                setSelectedErrorWord(null);
+            }
+
+            function getCurrentExercise() {
+                if (selectedMode === 'rules') {
+                    return null; // Rules mode doesn't have indexed exercises
+                }
+                return EXERCISES[selectedMode][currentExerciseIndex];
+            }
+
+            function getPlayerLevel(xp) {
+                const levels = [
+                    { level: 1, title: 'Novize', minXP: 0 },
+                    { level: 2, title: 'Lehrling', minXP: 15 },
+                    { level: 3, title: 'Geselle', minXP: 35 },
+                    { level: 4, title: 'Fachmann', minXP: 60 },
+                    { level: 5, title: 'Experte', minXP: 100 },
+                    { level: 6, title: 'Meister', minXP: 150 },
+                    { level: 7, title: 'Großmeister', minXP: 220 },
+                    { level: 8, title: 'Legende', minXP: 300 }
+                ];
+
+                for (let i = levels.length - 1; i >= 0; i--) {
+                    if (xp >= levels[i].minXP) {
+                        const nextLevel = levels[i + 1];
+                        const xpForNext = nextLevel ? nextLevel.minXP - xp : 0;
+                        return { ...levels[i], xpToNext: xpForNext };
+                    }
+                }
+                return levels[0];
+            }
+
+            function calculateProgress(mode) {
+                if (!modeProgress[mode]) return 0;
+                const completed = modeProgress[mode].completed;
+                const total = modeProgress[mode].total;
+                
+                if (Array.isArray(completed)) {
+                    return Math.round((completed.length / total) * 100);
+                } else {
+                    return Math.round((completed / total) * 100);
+                }
+            }
+
+            function isMasteryUnlocked() {
+                const otherModes = ['when-to-use', 'rules', 'advanced', 'errors'];
+                return otherModes.every(mode => calculateProgress(mode) >= 70);
+            }
+
+            const currentLevel = getPlayerLevel(totalXP);
+            const nextLevelXP = currentLevel.level < 8 ? 
+                [0, 15, 35, 60, 100, 150, 220, 300][currentLevel.level] : 300;
+            const xpProgress = currentLevel.level < 8 ? 
+                ((totalXP - [0, 0, 15, 35, 60, 100, 150, 220][currentLevel.level]) / 
+                 (nextLevelXP - [0, 0, 15, 35, 60, 100, 150, 220][currentLevel.level]) * 100) : 100;
+
+            return (
+                <div className="container">
+                    <h1>⚡ Zeitfolge Level 2</h1>
+                    <div className="subtitle">Klasse 10 • Meistere die deutschen Zeitformen!</div>
+
+                    <div className="xp-bar-container">
+                        <div className="xp-info">
+                            <div className="level-info">
+                                Level {currentLevel.level} - {currentLevel.title}
+                            </div>
+                            <div className="xp-numbers">
+                                {totalXP} XP {currentLevel.level < 8 && `• ${currentLevel.xpToNext} XP bis Level ${currentLevel.level + 1}`}
+                            </div>
+                        </div>
+                        <div className="xp-bar">
+                            <div className="xp-progress" style={{ width: `${xpProgress}%` }}>
+                                {Math.round(xpProgress)}%
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="mode-selector">
+                        <div
+                            className={`mode-card when-to-use ${selectedMode === 'when-to-use' ? 'active' : ''}`}
+                            onClick={() => handleModeSelect('when-to-use')}
+                        >
+                            <div className="mode-title">🎯 Wann welche Zeit?</div>
+                            <div className="mode-description">
+                                Lerne anhand von Szenarien, wann du welche Zeitform verwendest
+                            </div>
+                            <div className="mode-progress">
+                                <div className="mode-progress-bar" style={{ width: `${calculateProgress('when-to-use')}%` }}>
+                                    {calculateProgress('when-to-use')}%
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            className={`mode-card rules ${selectedMode === 'rules' ? 'active' : ''}`}
+                            onClick={() => handleModeSelect('rules')}
+                        >
+                            <div className="mode-title">📚 Regeln zuordnen</div>
+                            <div className="mode-description">
+                                Ordne die Verwendungsregeln den richtigen Zeitformen zu
+                            </div>
+                            <div className="mode-progress">
+                                <div className="mode-progress-bar" style={{ width: `${calculateProgress('rules')}%` }}>
+                                    {calculateProgress('rules')}%
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            className={`mode-card advanced ${selectedMode === 'advanced' ? 'active' : ''}`}
+                            onClick={() => handleModeSelect('advanced')}
+                        >
+                            <div className="mode-title">🔥 Fortgeschritten</div>
+                            <div className="mode-description">
+                                Doppelte Infinitive, Modalverben, Gerundien und mehr
+                            </div>
+                            <div className="mode-progress">
+                                <div className="mode-progress-bar" style={{ width: `${calculateProgress('advanced')}%` }}>
+                                    {calculateProgress('advanced')}%
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            className={`mode-card errors ${selectedMode === 'errors' ? 'active' : ''}`}
+                            onClick={() => handleModeSelect('errors')}
+                        >
+                            <div className="mode-title">🔍 Fehler finden</div>
+                            <div className="mode-description">
+                                Entdecke Zeitformfehler in Sätzen
+                            </div>
+                            <div className="mode-progress">
+                                <div className="mode-progress-bar" style={{ width: `${calculateProgress('errors')}%` }}>
+                                    {calculateProgress('errors')}%
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            className={`mode-card mastery ${selectedMode === 'mastery' ? 'active' : ''} ${!isMasteryUnlocked() ? 'locked' : ''}`}
+                            onClick={() => handleModeSelect('mastery')}
+                        >
+                            {!isMasteryUnlocked() && <div className="lock-icon">🔒</div>}
+                            <div className="mode-title">👑 Meisterprüfung</div>
+                            <div className="mode-description">
+                                {isMasteryUnlocked() ? 
+                                    'Gemischte Aufgaben aus allen Bereichen' : 
+                                    'Erreiche 70% in allen anderen Modi'}
+                            </div>
+                            {isMasteryUnlocked() && (
+                                <div className="mode-progress">
+                                    <div className="mode-progress-bar" style={{ width: `${calculateProgress('mastery')}%` }}>
+                                        {calculateProgress('mastery')}%
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {selectedMode && selectedMode !== 'rules' && (
+                        <div className="exercise-area">
+                            {(() => {
+                                const exercise = getCurrentExercise();
+                                
+                                if (selectedMode === 'when-to-use' || (selectedMode === 'mastery' && exercise?.type === 'when-to-use')) {
+                                    const displayExercise = selectedMode === 'when-to-use' ? exercise : 
+                                        { scenario: exercise.scenario, options: exercise.options, correct: exercise.correct, explanation: exercise.explanation };
+                                    
+                                    return (
+                                        <>
+                                            <div className="question-text">
+                                                Welche Zeitform passt am besten?
+                                                <div style={{ fontSize: '0.85em', marginTop: '10px', color: '#667eea' }}>
+                                                    Aufgabe {currentExerciseIndex + 1} von {EXERCISES[selectedMode].length}
+                                                </div>
+                                            </div>
+                                            <div className="scenario-box">
+                                                {displayExercise.scenario}
+                                            </div>
+                                            <div className="options-grid">
+                                                {displayExercise.options.map((option, index) => (
+                                                    <div
+                                                        key={index}
+                                                        className={`option-card ${selectedAnswer === option ? 'selected' : ''} 
+                                                            ${feedback && option === displayExercise.correct ? 'correct' : ''} 
+                                                            ${feedback && selectedAnswer === option && option !== displayExercise.correct ? 'incorrect' : ''}`}
+                                                        onClick={() => handleAnswerSelect(option)}
+                                                    >
+                                                        {option}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <div className="button-group">
+                                                <button className="btn btn-check" onClick={checkAnswer} disabled={!selectedAnswer || feedback}>
+                                                    ✓ Überprüfen
+                                                </button>
+                                                <button className="btn btn-hint" onClick={() => setShowHint(!showHint)} disabled={feedback}>
+                                                    💡 Tipp
+                                                </button>
+                                                <button className="btn btn-reset" onClick={resetExercise}>
+                                                    ↻ Zurücksetzen
+                                                </button>
+                                                <button className="btn btn-next" onClick={nextExercise}>
+                                                    → Weiter
+                                                </button>
+                                            </div>
+                                            {showHint && !feedback && (
+                                                <div className="hint-box">
+                                                    💡 Tipp: Überlege, ob die Handlung in der Vergangenheit, Gegenwart oder Zukunft liegt 
+                                                    und ob sie abgeschlossen ist oder noch andauert.
+                                                </div>
+                                            )}
+                                            {feedback && (
+                                                <div className={`feedback ${feedback}`}>
+                                                    {feedback === 'correct' ? '✨ Perfekt! ✨' : '❌ Nicht ganz richtig'}
+                                                    <div className="explanation">
+                                                        {displayExercise.explanation}
+                                                    </div>
+                                                    <div style={{ marginTop: '10px', fontSize: '0.9em' }}>
+                                                        +{selectedMode === 'mastery' ? 5 : 3} XP
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </>
+                                    );
+                                } else if (selectedMode === 'advanced' || (selectedMode === 'mastery' && exercise?.type === 'advanced')) {
+                                    const displayExercise = selectedMode === 'advanced' ? exercise : 
+                                        { question: exercise.question, options: exercise.options, correct: exercise.correct, explanation: exercise.explanation };
+                                    
+                                    return (
+                                        <>
+                                            <div className="question-text">
+                                                {displayExercise.question}
+                                                <div style={{ fontSize: '0.85em', marginTop: '10px', color: '#667eea' }}>
+                                                    Aufgabe {currentExerciseIndex + 1} von {EXERCISES[selectedMode].length}
+                                                </div>
+                                            </div>
+                                            <div className="options-grid">
+                                                {displayExercise.options.map((option, index) => (
+                                                    <div
+                                                        key={index}
+                                                        className={`option-card ${selectedAnswer === option ? 'selected' : ''} 
+                                                            ${feedback && option === displayExercise.correct ? 'correct' : ''} 
+                                                            ${feedback && selectedAnswer === option && option !== displayExercise.correct ? 'incorrect' : ''}`}
+                                                        onClick={() => handleAnswerSelect(option)}
+                                                    >
+                                                        {option}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <div className="button-group">
+                                                <button className="btn btn-check" onClick={checkAnswer} disabled={!selectedAnswer || feedback}>
+                                                    ✓ Überprüfen
+                                                </button>
+                                                <button className="btn btn-reset" onClick={resetExercise}>
+                                                    ↻ Zurücksetzen
+                                                </button>
+                                                <button className="btn btn-next" onClick={nextExercise}>
+                                                    → Weiter
+                                                </button>
+                                            </div>
+                                            {feedback && (
+                                                <div className={`feedback ${feedback}`}>
+                                                    {feedback === 'correct' ? '✨ Ausgezeichnet! ✨' : '❌ Versuche es nochmal'}
+                                                    <div className="explanation">
+                                                        {displayExercise.explanation}
+                                                    </div>
+                                                    <div style={{ marginTop: '10px', fontSize: '0.9em' }}>
+                                                        +{selectedMode === 'mastery' ? 5 : 3} XP
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </>
+                                    );
+                                } else if (selectedMode === 'errors' || (selectedMode === 'mastery' && exercise?.type === 'error')) {
+                                    const displayExercise = selectedMode === 'errors' ? exercise : exercise;
+                                    
+                                    return (
+                                        <>
+                                            <div className="question-text">
+                                                Finde den Zeitformfehler im Satz! Klicke auf das falsche Wort.
+                                                <div style={{ fontSize: '0.85em', marginTop: '10px', color: '#667eea' }}>
+                                                    Aufgabe {currentExerciseIndex + 1} von {EXERCISES[selectedMode].length}
+                                                </div>
+                                            </div>
+                                            <div className="error-sentence">
+                                                {displayExercise.words.map((word, index) => (
+                                                    <span
+                                                        key={index}
+                                                        className={`error-word 
+                                                            ${selectedErrorWord === index ? 'selected' : ''} 
+                                                            ${feedback && index === displayExercise.errorIndex ? 'correct-error' : ''}`}
+                                                        onClick={() => handleErrorWordClick(index)}
+                                                    >
+                                                        {word}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                            <div className="button-group">
+                                                <button className="btn btn-check" onClick={checkErrorAnswer} disabled={selectedErrorWord === null || feedback}>
+                                                    ✓ Überprüfen
+                                                </button>
+                                                <button className="btn btn-reset" onClick={resetExercise}>
+                                                    ↻ Zurücksetzen
+                                                </button>
+                                                <button className="btn btn-next" onClick={nextExercise}>
+                                                    → Weiter
+                                                </button>
+                                            </div>
+                                            {feedback && (
+                                                <div className={`feedback ${feedback}`}>
+                                                    {feedback === 'correct' ? '✨ Richtig erkannt! ✨' : '❌ Das ist nicht der Fehler'}
+                                                    <div className="explanation">
+                                                        <strong>Korrektur:</strong> {displayExercise.correction}
+                                                        <br /><br />
+                                                        {displayExercise.explanation}
+                                                    </div>
+                                                    <div style={{ marginTop: '10px', fontSize: '0.9em' }}>
+                                                        +{selectedMode === 'mastery' ? 5 : 3} XP
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </>
+                                    );
+                                }
+                            })()}
+                        </div>
+                    )}
+
+                    {selectedMode === 'rules' && (
+                        <div className="exercise-area">
+                            <div className="question-text">
+                                Ordne die Regeln den passenden Zeitformen zu!
+                                <div style={{ fontSize: '0.85em', marginTop: '10px', color: '#667eea' }}>
+                                    {matchedPairs.length} von {EXERCISES.rules.rules.length} Paaren gefunden
+                                </div>
+                            </div>
+                            <div className="matching-container">
+                                <div className="matching-column">
+                                    <h3 style={{ textAlign: 'center', marginBottom: '15px', color: '#667eea' }}>Zeitformen</h3>
+                                    {EXERCISES.rules.tenses.map((tense, index) => (
+                                        <div
+                                            key={index}
+                                            className={`matching-item 
+                                                ${selectedTense === tense ? 'selected' : ''} 
+                                                ${matchedPairs.some(p => p.tense === tense) ? 'matched' : ''}`}
+                                            onClick={() => handleTenseClick(tense)}
+                                        >
+                                            {tense}
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="matching-column">
+                                    <h3 style={{ textAlign: 'center', marginBottom: '15px', color: '#667eea' }}>Verwendung</h3>
+                                    {shuffledRules.map((rule, index) => (
+                                        <div
+                                            key={index}
+                                            className={`matching-item 
+                                                ${selectedRule === index ? 'selected' : ''} 
+                                                ${matchedPairs.some(p => p.ruleText === rule.text) ? 'matched' : ''}`}
+                                            onClick={() => handleRuleClick(index)}
+                                        >
+                                            {rule.text}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                            {feedback && (
+                                <div className={`feedback ${feedback}`}>
+                                    {feedback === 'incorrect' && '❌ Diese Regel gehört zu einer anderen Zeitform!'}
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {!selectedMode && (
+                        <div className="no-exercise">
+                            👆 Wähle einen Übungsmodus, um zu beginnen!
+                        </div>
+                    )}
+
+                    {selectedMode && (
+                        <div className="stats">
+                            <div className="stat-card">
+                                <div className="stat-value">
+                                    {(() => {
+                                        const progress = modeProgress[selectedMode];
+                                        if (Array.isArray(progress?.completed)) {
+                                            return progress.completed.length;
+                                        } else if (typeof progress?.completed === 'number') {
+                                            return progress.completed;
+                                        }
+                                        return 0;
+                                    })()}
+                                </div>
+                                <div className="stat-label">Abgeschlossen</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-value">{modeProgress[selectedMode]?.total || 0}</div>
+                                <div className="stat-label">Gesamt</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-value">{calculateProgress(selectedMode)}%</div>
+                                <div className="stat-label">Fortschritt</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-value">{totalXP}</div>
+                                <div className="stat-label">Gesamt-XP</div>
+                            </div>
+                        </div>
+                    )}
+
+                    {celebrating && (
+                        <div className="celebration-overlay" onClick={() => setCelebrating(false)}>
+                            <div className="celebration-content">
+                                <div className="celebration-text">
+                                    🎉 GRATULATION! 🎉
+                                </div>
+                                <div className="celebration-subtext">
+                                    {selectedMode === 'mastery' ? 
+                                        'Du hast die Meisterprüfung bestanden! Du bist ein wahrer Zeitformen-Experte!' :
+                                        `Du hast ${selectedMode === 'when-to-use' ? 'Wann welche Zeit?' : 
+                                            selectedMode === 'rules' ? 'Regeln zuordnen' : 
+                                            selectedMode === 'advanced' ? 'Fortgeschritten' : 'Fehler finden'} gemeistert!`
+                                    }
+                                </div>
+                                <div style={{ marginTop: '30px', color: 'white', fontSize: '1.2em' }}>
+                                    Klicke irgendwo zum Fortfahren
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {showLevelUp && (
+                        <div className="levelup-overlay">
+                            <div className="levelup-content">
+                                <div className="levelup-text">⭐ LEVEL UP! ⭐</div>
+                                <div className="levelup-title">Level {currentLevel.level}</div>
+                                <div className="levelup-subtitle">{currentLevel.title}</div>
+                            </div>
+                        </div>
+                    )}
+
+                    {showWelcomeBack && (
+                        <div className="welcome-back">
+                            👋 Willkommen zurück! Dein Fortschritt wurde geladen.
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
